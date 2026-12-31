@@ -1,100 +1,65 @@
 #include <bits/stdc++.h>
 using namespace std;
 
+using ll = long long;
+using pii = pair<int, int>;
+using pll = pair<ll, ll>;
+using vi = vector<int>;
+using vll = vector<ll>;
+using vii = vector<pii>;
+using vvi = vector<vi>;
+using vvll = vector<vll>;
+using vb = vector<bool>;
+using vs = vector<string>;
+
+#define f first
+#define s second
+#define pb push_back
+#define eb emplace_back
+#define all(x) (x).begin(), (x).end()
+#define rall(x) (x).rbegin(), (x).rend()
+#define sz(x) (int)(x).size()
+#define FOR(i,a,b) for(int i=(a);i<(b);++i)
+#define FORR(i,a,b) for(int i=(b)-1;i>=(a);--i)
+#define each(x, v) for (auto& x : v)
+
+const int N = 1e5+5;
+int p[N];  ll c[4];
+
 int main(){
     ios::sync_with_stdio(false);
     cin.tie(nullptr);
 
-    int n; 
-    cin >> n;
-    vector<long long> c(n+1);
-    bool unk = true;
-    for(int i=1;i<=n;i++){
-        cin >> c[i];
-        if(c[i]!=-1) unk = false;
-    }
+    int n; cin >> n;
+    int m = min(n, 4), tot=1;
+    FOR(i,0,m) cin >> c[i], tot*=3;
 
-    if(unk){
-        int k = 100;
-        cout << k << "\n";
-        int cur = 1;
-
-        /* no values, so just shotgun disjoint partitions
-           hope: huge N => tons of winning partitions; 100 tries usually hits
-           keep disjoint: 6 indices per guess (3+3) */
-        for(int t=0;t<k;t++){
-            int a = 3, b = 3;
-            cout << a << " " << b << "\n";
-            cout << cur << " " << cur+1 << " " << cur+2 << "\n";
-            cout << cur+3 << " " << cur+4 << " " << cur+5 << "\n";
-            cur += 6;
+    if(c[0] < 0){
+        srand(time(0));
+        iota(p, p+n, 1);
+        FOR(i,0,400) swap(p[i], p[i+rand()%(n-i)]);
+        cout << "100\n";
+        for(int i = 0; i < 400; i+=4){
+            cout << "2 2\n";
+            cout << p[i]<<' '<<p[i+1] << '\n';
+            cout << p[i+2]<<' '<<p[i+3] << '\n';
         }
         return 0;
     }
 
-    vector<int> ev, od;
-    for(int i=1;i<=n;i++){
-        if((c[i]&1LL)==0) ev.push_back(i);
-        else od.push_back(i);
-    }
+    FOR(x,1,tot){
+        vi g[3];
+        ll a[3]={};
+        for(int i=0, y=x; i < m; i++, y/=3){
+            a[y%3]+=c[i];
+            g[y%3].pb(i+1);
+        }
+        if(!a[1] || !a[2] || gcd(a[1], a[2]) == 1) continue;
 
-    auto out = [&](vector<int> A, vector<int> B){
-        cout << "YES\n";
-        cout << (int)A.size() << " " << (int)B.size() << "\n";
-        for(int i=0;i<(int)A.size();i++){
-            if(i) cout << " ";
-            cout << A[i];
-        }
-        cout << "\n";
-        for(int i=0;i<(int)B.size();i++){
-            if(i) cout << " ";
-            cout << B[i];
-        }
-        cout << "\n";
-    };
-
-    if(n >= 4){
-        /* aim for d=2:
-           need both sums even -> easiest constructions by parity */
-        if((int)ev.size() >= 2){
-            out({ev[0]}, {ev[1]});
-            return 0;
-        }
-        if((int)ev.size() == 1){
-            out({ev[0]}, {od[0], od[1]});
-            return 0;
-        }
-        out({od[0], od[1]}, {od[2], od[3]});
+        cout << "YES\n" << sz(g[1]) << ' ' << sz(g[2]) << '\n';
+        FOR(j,1,3) FOR(i, 0, sz(g[j])) cout << g[j][i] << " \n"[i+1 == sz(g[j])];
         return 0;
     }
-
-    if(n == 2){
-        if(std::gcd(c[1], c[2]) > 1) out({1}, {2});
-        else cout << "NO\n";
-        return 0;
-    }
-
-    /* n==3
-       try parity d=2 first; if all odd, brute the finite partition options */
-    if((int)ev.size() >= 2){
-        out({ev[0]}, {ev[1]});
-        return 0;
-    }
-    if((int)ev.size() == 1){
-        out({ev[0]}, {od[0], od[1]});
-        return 0;
-    }
-
-    long long a=c[1], b=c[2], d=c[3];
-
-    if(std::gcd(a,b) > 1){ out({1},{2}); return 0; }
-    if(std::gcd(a,d) > 1){ out({1},{3}); return 0; }
-    if(std::gcd(b,d) > 1){ out({2},{3}); return 0; }
-
-    if(std::gcd(a, b+d) > 1){ out({1},{2,3}); return 0; }
-    if(std::gcd(b, a+d) > 1){ out({2},{1,3}); return 0; }
-    if(std::gcd(d, a+b) > 1){ out({3},{1,2}); return 0; }
 
     cout << "NO\n";
-    return 0;
 }
