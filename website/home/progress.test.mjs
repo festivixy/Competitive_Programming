@@ -126,7 +126,7 @@ test("keeps a sequel in the contest that set it", () => {
 test("does not call a year finished when only some divisions are", () => {
   const files = ["P_dfsorder.cpp", "P_shockwave.cpp", "P_wateringplants.cpp"];
   const texts = progressOf(...files.map((name) => `USACO/25/contest2/${name}`));
-  assert.equal(texts.get("USACO/25"), "in progress");
+  assert.equal(texts.get("USACO/25"), undefined);
 });
 
 test("counts IOI tasks by file", () => {
@@ -139,8 +139,13 @@ test("sums up a folder of contests in words", () => {
   const ranges = "CSES/Range queries/hotel.cpp";
   assert.equal(progressOf(tree).get("CSES"), "done");
   assert.equal(progressOf(tree, graphs).get("CSES"), "only Graphs left");
-  assert.equal(progressOf(tree, graphs, ranges).get("CSES"), "in progress");
-  assert.equal(progressOf(graphs, ranges).get("CSES"), "started");
+  assert.equal(progressOf(tree, graphs, ranges).get("CSES"), undefined);
+});
+
+test("does not call a folder done when a silent folder inside it is open", () => {
+  const texts = progressOf("CCC/J/22/22j1.cpp", "CCC/J/23/23j1.cpp");
+  assert.equal(texts.get("CCC/J"), undefined);
+  assert.equal(texts.get("CCC"), undefined);
 });
 
 test("names only the open divisions once all four are started", () => {

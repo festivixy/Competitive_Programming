@@ -391,14 +391,12 @@ function contestText(parts) {
   ].join(", ");
 }
 
-// For a folder of contests; children without a status have nothing to add.
-function groupText(children) {
-  const known = children.filter(({ text }) => text);
-  const open = known.filter(({ text }) => text !== DONE);
+// For a folder of contests. Nobody solves every CCC ever set, so it stays silent
+// until it is done or nearly done.
+function groupText(known, open) {
   if (!known.length) return "";
   if (!open.length) return DONE;
-  if (open.length === 1 && known.length > 1) return `only ${open[0].name} left`;
-  return known.some(({ hasDone }) => hasDone) ? "in progress" : "started";
+  return open.length === 1 && known.length > 1 ? `only ${open[0].name} left` : "";
 }
 
 // Map of folder path -> what to print beside it. Folders the index cannot judge
@@ -424,10 +422,11 @@ export function describeProgress(tree, rows) {
         missing: missingFrom(contests, id, results.get(id)),
       }));
       const ownText = parts.length ? contestText(parts) : "";
-      const text = children.length ? groupText(children) : ownText;
+      const known = children.filter((child) => child.isKnown);
+      const open = known.filter((child) => !child.isDone);
+      const text = children.length ? groupText(known, open) : ownText;
       if (text) texts.set(path, text);
-      const hasDone = children.some((child) => child.hasDone) || parts.some(({ missing }) => !missing);
-      return { name: folder.name, text, hasDone };
+      return { name: folder.name, isKnown: known.length > 0 || ownText !== "", isDone: text === DONE };
     };
     describe(top, [top.name]);
   }
