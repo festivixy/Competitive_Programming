@@ -3,9 +3,10 @@
 
 const REPOSITORY = "festivixy/Competitive_Programming";
 const BRANCH = "main";
+const SAVED_LIST = "competitive-programming-files";
 
-async function getJson(url) {
-  const response = await fetch(url);
+async function getJson(url, options) {
+  const response = await fetch(url, options);
   if (!response.ok) throw new Error(`${url} answered ${response.status}`);
   return response.json();
 }
@@ -17,21 +18,42 @@ async function listFromGitHub() {
   return tree.filter(({ type }) => type === "blob").map(({ path, size }) => ({ path, size }));
 }
 
-// GitHub allows 60 anonymous requests an hour per network. This mirror can lag
-// behind a push, so it is only used when GitHub turns the request away.
+function saveList(files) {
+  try {
+    localStorage.setItem(SAVED_LIST, JSON.stringify(files));
+  } catch (error) {
+    console.warn("The file list could not be saved for later.", error);
+  }
+}
+
+function readSavedList() {
+  try {
+    return JSON.parse(localStorage.getItem(SAVED_LIST));
+  } catch {
+    return null;
+  }
+}
+
+// This mirror can be a day behind a push, and lets browsers keep its answer for
+// a year unless they are told to ask again.
 async function listFromMirror() {
   const { files } = await getJson(
     `https://data.jsdelivr.com/v1/packages/gh/${REPOSITORY}@${BRANCH}?structure=flat`,
+    { cache: "no-cache" },
   );
   return files.map(({ name, size }) => ({ path: name.slice(1), size }));
 }
 
+// GitHub allows 60 anonymous requests an hour per network. When it turns the
+// request away, the last list it gave this browser is the next best.
 export async function listFiles() {
   try {
-    return await listFromGitHub();
+    const files = await listFromGitHub();
+    saveList(files);
+    return { files, isCurrent: true };
   } catch (error) {
-    console.warn("GitHub did not return the file list; using the mirror.", error);
-    return listFromMirror();
+    console.warn("GitHub did not return the file list; using an older one.", error);
+    return { files: readSavedList() ?? (await listFromMirror()), isCurrent: false };
   }
 }
 

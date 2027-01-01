@@ -21,7 +21,7 @@ foreach ($script in @(
     if ($LASTEXITCODE -ne 0) { throw "JavaScript validation failed: $script" }
 }
 
-node --test website/home/catalog.test.mjs website/home/progress.test.mjs
+node --test website/home/catalog.test.mjs website/home/progress.test.mjs website/home/repository.test.mjs
 if ($LASTEXITCODE -ne 0) { throw "Home page tests failed." }
 
 Push-Location $gateway

@@ -60,9 +60,11 @@ async function readProgress(tree, indexText) {
 async function showCatalog() {
   try {
     const indexText = readProblemIndex();
-    const tree = buildTree(solvedPaths(await listFiles()));
+    const { files, isCurrent } = await listFiles();
+    const tree = buildTree(solvedPaths(files));
     contents.replaceChildren(renderLevel(tree, "", await readProgress(tree, indexText)));
-    status.textContent = `${tree.count} solved`;
+    const note = isCurrent ? "" : " (GitHub is busy, so this list may be out of date)";
+    status.textContent = `${tree.count} solved${note}`;
   } catch (error) {
     console.error(error);
     status.textContent = "The file list could not be loaded. Check your connection and reload the page.";
