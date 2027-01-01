@@ -148,7 +148,7 @@ test("does not call a folder done when a silent folder inside it is open", () =>
   assert.equal(texts.get("CCC"), undefined);
 });
 
-test("names only the open divisions once all four are started", () => {
+test("names every division of a USACO contest, and counts the year as done only with all four", () => {
   const index = ["Bronze", "Silver", "Gold", "Platinum"].flatMap((division) =>
     usaco(`USACO 2026 Third Contest, ${division}`, division, [`${division} Alpha`, `${division} Omega`]),
   );
@@ -156,8 +156,12 @@ test("names only the open divisions once all four are started", () => {
     const division = ["bronze", "silver", "gold", "platinum"][i];
     return [`USACO/26/contest3/${letter}_${division}alpha.cpp`, `USACO/26/contest3/${letter}_${division}omega.cpp`];
   });
-  assert.equal(describeProgress(buildTree(all), index).get("USACO/26/contest3"), "done");
-  assert.equal(describeProgress(buildTree(all.slice(0, -1)), index).get("USACO/26/contest3"), "Platinum 1 left");
+  const whole = describeProgress(buildTree(all), index);
+  assert.equal(whole.get("USACO/26/contest3"), "Bronze done, Silver done, Gold done, Platinum done");
+  assert.equal(whole.get("USACO/26"), "done");
+  const partial = describeProgress(buildTree(all.slice(0, -1)), index);
+  assert.equal(partial.get("USACO/26/contest3"), "Bronze done, Silver done, Gold done, Platinum 1 left");
+  assert.equal(partial.get("USACO/26"), undefined);
 });
 
 test("survives files outside the usual folders", () => {

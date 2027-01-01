@@ -30,7 +30,9 @@ function renderFolder(folder, parentPath, progress) {
   if (progress.has(path)) {
     const leader = element("span", "leader");
     leader.setAttribute("aria-hidden", "true");
-    summary.append(leader, element("span", "progress", progress.get(path)));
+    // Lines may break between "Gold done" and "Platinum 2 left", not inside them.
+    const text = progress.get(path).replace(/ (?=done|\d+ left|left)/g, "\u00a0");
+    summary.append(leader, element("span", "progress", text));
   }
   const level = renderLevel(folder, `${path}/`, progress);
   return element("li", "", element("details", "", summary, level));

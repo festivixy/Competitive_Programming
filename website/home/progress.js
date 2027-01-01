@@ -370,25 +370,20 @@ function missingFrom(contests, id, { solved, keys, unmatched }) {
   return Math.max(0, size - solved.size - claimed);
 }
 
-const listNames = (names) =>
-  names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names.at(-1)}` : names[0];
-
-// "done", "2 left", or for USACO "Gold done, Platinum 2 left".
-function contestText(parts) {
+// "done", "2 left", or for USACO every division started: "Gold done, Platinum 2 left".
+function contestStatus(parts) {
   const left = new Map();
   for (const { name, missing } of parts) left.set(name, (left.get(name) ?? 0) + missing);
   const total = [...left.values()].reduce((sum, missing) => sum + missing, 0);
-  const divisions = Object.values(DIVISIONS).filter((division) => left.has(division));
-  const isEveryDivision = divisions.length === Object.keys(DIVISIONS).length;
-  if (!divisions.length || (isEveryDivision && !total)) return total ? `${total} left` : DONE;
+  const countText = (missing) => (missing ? `${missing} left` : DONE);
 
-  const done = divisions.filter((division) => !left.get(division));
-  const open = divisions.filter((division) => left.get(division));
-  return [
-    // With every division started, naming the open ones is enough.
-    ...(done.length && !isEveryDivision ? [`${listNames(done)} done`] : []),
-    ...open.map((division) => `${division} ${left.get(division)} left`),
-  ].join(", ");
+  const names = Object.values(DIVISIONS);
+  const divisions = names.filter((division) => left.has(division));
+  if (!divisions.length) return { text: countText(total), isDone: !total };
+  return {
+    text: divisions.map((division) => `${division} ${countText(left.get(division))}`).join(", "),
+    isDone: !total && divisions.length === names.length,
+  };
 }
 
 // For a folder of contests. Nobody solves every CCC ever set, so it stays silent
@@ -421,12 +416,16 @@ export function describeProgress(tree, rows) {
         name: contests.get(id)?.name,
         missing: missingFrom(contests, id, results.get(id)),
       }));
-      const ownText = parts.length ? contestText(parts) : "";
+      const own = parts.length ? contestStatus(parts) : { text: "", isDone: false };
       const known = children.filter((child) => child.isKnown);
       const open = known.filter((child) => !child.isDone);
-      const text = children.length ? groupText(known, open) : ownText;
+      const text = children.length ? groupText(known, open) : own.text;
       if (text) texts.set(path, text);
-      return { name: folder.name, isKnown: known.length > 0 || ownText !== "", isDone: text === DONE };
+      return {
+        name: folder.name,
+        isKnown: known.length > 0 || own.text !== "",
+        isDone: children.length ? text === DONE : own.isDone,
+      };
     };
     describe(top, [top.name]);
   }
