@@ -12,7 +12,8 @@ This repository uses a small content-management system instead of one Markdown f
 
 The public site uses a small set of direct routes:
 
-- **Home** contains buttons for finding, writing, and reviewing editorials.
+- **Home** (`index.html` at the repository root, code in `website/home`) lists every solved problem by
+  folder and shows its code. It reads the file list from GitHub, so pushing a solution updates it.
 - **Find** is the only catalog and filters every published problem by collection and section.
 - **Write** is the contributor workspace for drafts and submissions.
 - **Review** is the editor and owner moderation console.

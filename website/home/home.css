@@ -1,0 +1,337 @@
+@font-face {
+  font-family: "CMU Serif";
+  src: url("fonts/cmu-serif-500-roman.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "CMU Serif";
+  src: url("fonts/cmu-serif-700-roman.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "CMU Typewriter Text";
+  src: url("fonts/cmu-typewriter-text-500-roman.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+
+:root {
+  --ink: #000;
+  --paper: #fff;
+  --hairline: #d9d9d9;
+  --line-number: #767676;
+  --panel-gap: 1rem;
+  --panel-width: 52vw;
+  --panel-height: 55dvh;
+  --serif: "CMU Serif", "Latin Modern Roman", "Times New Roman", serif;
+  --mono: "CMU Typewriter Text", "Latin Modern Mono", Consolas, monospace;
+  color-scheme: light;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scrollbar-gutter: stable both-edges;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 400 1.1875rem/1.6 var(--serif);
+  transition: padding-right 200ms ease-out;
+}
+
+button {
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+/* Set like the title block and table of contents of a LaTeX article. The top
+   padding centres the closed list (about 45rem tall) without moving it when a
+   folder opens. */
+main {
+  max-width: 41rem;
+  margin: 0 auto;
+  padding: max(3rem, calc(50dvh - 22.5rem)) 1.5rem 6rem;
+}
+
+header {
+  margin-bottom: 3.25rem;
+  text-align: center;
+}
+
+h1 {
+  margin: 0;
+  font-size: clamp(1.9rem, 6vw, 2.5rem);
+  font-weight: 400;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+header p {
+  margin: 0.9rem 0 0;
+}
+
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+details > ul {
+  padding-left: 1.6rem;
+}
+
+[data-contents] > ul > li {
+  margin-top: 0.55rem;
+}
+
+[data-contents] > ul > li > details > summary {
+  font-weight: 700;
+}
+
+summary {
+  display: flex;
+  align-items: baseline;
+  padding: 0.1rem 0;
+  list-style: none;
+  cursor: pointer;
+}
+
+summary::-webkit-details-marker {
+  display: none;
+}
+
+.folder-name,
+.file-name {
+  overflow-wrap: anywhere;
+}
+
+summary:hover .folder-name,
+.file:hover .file-name,
+.file[aria-current] .file-name {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+.leader {
+  flex: 1;
+  min-width: 2rem;
+  margin: 0 0.5rem;
+}
+
+/* Rounded to whole steps so that the first dot is never cut in half. */
+.leader::before {
+  content: "";
+  display: block;
+  width: round(down, 100%, 0.55rem);
+  height: 0.3em;
+  margin-left: auto;
+  background: radial-gradient(circle, var(--ink) 0.8px, transparent 1.1px) right bottom / 0.55rem 0.3em
+    repeat-x;
+}
+
+.count {
+  font-variant-numeric: tabular-nums;
+}
+
+.file {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  padding: 0.1rem 0;
+  text-align: left;
+}
+
+.check {
+  flex: none;
+  width: 0.8em;
+  height: 0.7em;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 14'%3E%3Cpath d='M1.5 8 5.5 12.5 14.5 1.5' fill='none' stroke='%23000' stroke-width='1.5'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+}
+
+/* The list makes room for the panel, so the two never overlap. */
+body:has(.panel:not([hidden])) {
+  padding-right: calc(var(--panel-width) + var(--panel-gap));
+}
+
+.panel {
+  position: fixed;
+  inset: var(--panel-gap) var(--panel-gap) var(--panel-gap) auto;
+  display: flex;
+  flex-direction: column;
+  width: var(--panel-width);
+  overflow: hidden;
+  border: 1px solid var(--hairline);
+  border-radius: 1.1rem;
+  background: var(--paper);
+  box-shadow: 0 0.5rem 2rem rgb(0 0 0 / 8%);
+  animation: slide-in 200ms ease-out;
+}
+
+.panel[hidden] {
+  display: none;
+}
+
+@keyframes slide-in {
+  from {
+    opacity: 0;
+    transform: translate(var(--slide-from, 3rem, 0));
+  }
+}
+
+.panel-bar {
+  display: flex;
+  align-items: baseline;
+  gap: 1rem;
+  padding: 0.85rem 1.25rem;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.panel-heading {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+h2 {
+  display: inline;
+  margin: 0 0.75rem 0 0;
+  font-size: inherit;
+  font-weight: 700;
+}
+
+.panel-body {
+  flex: 1;
+  min-height: 0;
+  padding: 1rem 1.25rem;
+  overflow: auto;
+}
+
+.panel-body:has(.CodeMirror) {
+  padding: 0;
+  overflow: hidden;
+}
+
+.panel-body pre {
+  margin: 0;
+  font: 1rem/1.5 var(--mono);
+}
+
+/* The light editor theme. */
+.panel-body .CodeMirror {
+  height: 100%;
+  background: var(--paper);
+  color: var(--ink);
+  font: 1rem/1.5 var(--mono);
+}
+
+.panel-body .CodeMirror-lines {
+  padding: 0.75rem 0;
+}
+
+.panel-body .CodeMirror-gutters {
+  border-right: 0;
+  background: var(--paper);
+}
+
+.panel-body .CodeMirror-linenumber {
+  padding: 0 0.9rem 0 1rem;
+  color: var(--line-number);
+}
+
+.cm-s-default .cm-keyword {
+  color: #00f;
+}
+
+.cm-s-default .cm-type,
+.cm-s-default .cm-builtin {
+  color: #20728a;
+}
+
+.cm-s-default .cm-def,
+.cm-s-default .cm-variable,
+.cm-s-default .cm-variable-2 {
+  color: var(--ink);
+}
+
+.cm-s-default .cm-string,
+.cm-s-default .cm-string-2 {
+  color: #a31515;
+}
+
+.cm-s-default .cm-number,
+.cm-s-default .cm-atom {
+  color: #087f58;
+}
+
+.cm-s-default .cm-comment {
+  color: #007a00;
+}
+
+.cm-s-default .cm-meta {
+  color: #a000b8;
+}
+
+/* Too narrow for two columns: the panel sits below the list instead. */
+@media (max-width: 60rem) {
+  html:has(.panel:not([hidden])) {
+    scroll-padding-bottom: calc(var(--panel-height) + 2 * var(--panel-gap));
+  }
+
+  body:has(.panel:not([hidden])) {
+    padding-right: 0;
+    padding-bottom: var(--panel-height);
+  }
+
+  .panel {
+    --panel-gap: 0.5rem;
+    --slide-from: 0, 3rem;
+    top: auto;
+    left: var(--panel-gap);
+    width: auto;
+    height: var(--panel-height);
+  }
+}
+
+@media (max-width: 40rem) {
+  body {
+    font-size: 1.0625rem;
+  }
+
+  details > ul {
+    padding-left: 1.1rem;
+  }
+
+  .panel-body .CodeMirror,
+  .panel-body pre {
+    font-size: 0.875rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body {
+    transition: none;
+  }
+
+  .panel {
+    animation: none;
+  }
+}
