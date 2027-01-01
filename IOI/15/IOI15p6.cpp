@@ -1,97 +1,105 @@
 #include "towns.h"
 #include <bits/stdc++.h>
 using namespace std;
+#define FOR(i,a,b) for(int i=(a);i<(b);++i)
+#define FORR(i,a,b) for(int i=(b)-1;i>=(a);--i)
+#define all(x) begin(x),end(x)
+#define sz(x) (int)(x).size()
+typedef long long ll;
+typedef pair<int,int> pii;
+const int N=115;
 
-static int d[105][105];
+static int mem[N][N];
+static int da[N],db[N],ad[N];
 
-static int D(int i, int j) {
-    if (i == j) return 0;
-    int a = min(i, j), b = max(i, j);
-    int &r = d[a][b];
-    if (r == -1) r = getDistance(i, j);
+static int qd(int i,int j){
+    if(i==j) return 0;
+    int&r=mem[min(i,j)][max(i,j)];
+    if(r<0) r=getDistance(i,j);
     return r;
 }
 
-static bool chk(int n, int p, int dm, int du[], int dv[]) {
-    int h = n / 2, l = 0, r = 0;
-    vector<int> m;
+static bool sm(int x,int y,int t){ return da[x]+da[y]-2*t>qd(x,y); }
 
-    for (int i = 0; i < n; i++) {
-        int a = (du[i] + dm - dv[i]) >> 1;
-        if (a < p) l++;
-        else if (a > p) r++;
-        else m.push_back(i);
+static bool heavy(vector<int>&g,int t,int h,int lo){
+    int m=sz(g);
+    if(lo>=m) return false;
+    vector<int> dead(g.begin(),g.begin()+lo),rest(g.begin()+lo,g.end());
+    vector<pii> blk,dp;
+    int k=sz(rest);
+    for(int i=0;i+1<k;i+=2){
+        if(sm(rest[i],rest[i+1],t)) blk.push_back({rest[i],rest[i+1]});
+        else dp.push_back({rest[i],rest[i+1]});
     }
+    if(k&1) dead.push_back(rest.back());
 
-    if (l > h || r > h) return false;
-    if (m.empty()) return true;
-
-    auto same = [&](int x, int y) {
-        return du[x] + du[y] - D(x, y) > (p << 1);
-    };
-
-    int cand = -1, cnt = 0;
-    for (int x : m) {
-        if (!cnt) cand = x, cnt = 1;
-        else if (same(cand, x)) cnt++;
-        else cnt--;
+    vector<int> stk; vector<pii> cc;
+    for(auto&e:blk){
+        if(stk.empty()){ stk.push_back(e.first); continue; }
+        if(sm(stk.back(),e.first,t)) stk.push_back(e.first);
+        else{ cc.push_back({stk.back(),e.first}); stk.pop_back(); }
     }
+    if(stk.empty()) return false;
 
-    if (cand == -1) return true;
-
-    int sz = 0;
-    for (int x : m) if (same(cand, x)) sz++;
-    return sz <= h;
+    int c=stk.back(),s=2*sz(stk),rem=2*sz(cc)+sz(dp)+sz(dead); // rem=max towns of comp(c) still unresolved
+    for(auto&e:cc){
+        if(s>h) return true;
+        if(s+rem<=h) return false;
+        rem-=2;
+        if(sm(c,e.first,t)) s+=2;
+        else if(sm(c,e.second,t)) s+=2;
+    }
+    for(auto&e:dp){
+        if(s>h) return true;
+        if(s+rem<=h) return false;
+        --rem;
+        if(sm(c,e.first,t)) ++s;
+        else if(sm(c,e.second,t)) ++s;
+    }
+    for(int x:dead){
+        if(s>h) return true;
+        if(s+rem<=h) return false;
+        --rem;
+        if(sm(c,x,t)) ++s;
+    }
+    return s>h;
 }
 
-int hubDistance(int N, int sub) {
-    memset(d, -1, sizeof(d));
+int hubDistance(int n,int sub){
+    memset(mem,-1,sizeof mem);
 
-    int d0[105], du[105], dv[105];
-    int u = 0, v = 0;
+    int b=0;
+    da[0]=0;
+    FOR(i,1,n){ da[i]=qd(0,i); if(da[i]>da[b]) b=i; }
+    int dm=da[b],dia=0;
+    FOR(i,0,n){ db[i]=qd(b,i); dia=max(dia,db[i]); }
+    // FOR(i,0,n) dv[i]=qd(v,i);
+    FOR(i,0,n) ad[i]=(da[i]+dm-db[i])>>1; // offset of i's branch point from town 0
 
-    d0[0] = 0;
-    for (int i = 1; i < N; i++) {
-        d0[i] = D(0, i);
-        if (d0[i] > d0[u]) u = i;
+    int R=INT_MAX;
+    FOR(i,0,n) if(i!=0&&i!=b) R=min(R,max(dm-ad[i],dia-dm+ad[i]));
+    if(sub<=2) return R;
+
+    int h=n/2;
+    FOR(i,0,n){
+        if(i==0||i==b) continue;
+        int t=ad[i];
+        if(max(dm-t,dia-dm+t)!=R) continue;
+        bool dup=false;
+        FOR(j,0,i) if(j!=0&&j!=b&&ad[j]==t) dup=true;
+        if(dup) continue;
+
+        int pre=0,suf=0;
+        vector<int> g;
+        FOR(j,0,n){
+            if(ad[j]<t) pre++;
+            else if(ad[j]>t) suf++;
+            else g.push_back(j);
+        }
+        if(pre>h||suf>h) continue;
+        if(sz(g)<=h) return R;
+        if(sub==4) continue;
+        if(!heavy(g,t,h,abs(pre-suf))) return R;
     }
-
-    du[u] = 0;
-    v = u;
-    for (int i = 0; i < N; i++) {
-        if (i == u) continue;
-        du[i] = D(u, i);
-        if (du[i] > du[v]) v = i;
-    }
-
-    int dm = du[v];
-
-    dv[v] = 0;
-    for (int i = 0; i < N; i++) {
-        if (i == v) continue;
-        dv[i] = D(v, i);
-    }
-
-    vector<int> pos;
-    for (int i = 0; i < N; i++) {
-        if (i == u || i == v) continue;
-        int a = (du[i] + dm - dv[i]) >> 1;
-        if (0 < a && a < dm) pos.push_back(a);
-    }
-
-    sort(pos.begin(), pos.end());
-    pos.erase(unique(pos.begin(), pos.end()), pos.end());
-
-    int R = 1e9;
-    vector<int> cand;
-    for (int p : pos) {
-        int cur = max(p, dm - p);
-        if (cur < R) R = cur, cand = {p};
-        else if (cur == R) cand.push_back(p);
-    }
-
-    if (sub <= 2) return R;
-
-    for (int p : cand) if (chk(N, p, dm, du, dv)) return R;
     return -R;
 }
