@@ -11,6 +11,7 @@ foreach ($script in @(
     "website\home\catalog.js",
     "website\home\code-panel.js",
     "website\home\home.js",
+    "website\home\progress.js",
     "website\home\repository.js",
     "website\editor-gateway\src\worker.js",
     "website\editor-gateway\scripts\build-seed.mjs",
@@ -20,7 +21,7 @@ foreach ($script in @(
     if ($LASTEXITCODE -ne 0) { throw "JavaScript validation failed: $script" }
 }
 
-node --test website/home/catalog.test.mjs
+node --test website/home/catalog.test.mjs website/home/progress.test.mjs
 if ($LASTEXITCODE -ne 0) { throw "Home page tests failed." }
 
 Push-Location $gateway

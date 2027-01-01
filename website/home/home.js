@@ -1,6 +1,7 @@
 import { buildTree, solvedPaths } from "./catalog.js";
 import { createCodePanel } from "./code-panel.js";
-import { listFiles } from "./repository.js";
+import { describeProgress, parseCsv } from "./progress.js";
+import { listFiles, readProblemIndex } from "./repository.js";
 
 const status = document.querySelector("[data-status]");
 const contents = document.querySelector("[data-contents]");
@@ -23,27 +24,42 @@ function renderFile({ name, path }) {
   return element("li", "", button);
 }
 
-function renderFolder(folder) {
-  const leader = element("span", "leader");
-  leader.setAttribute("aria-hidden", "true");
-  const summary = element(
-    "summary",
-    "",
-    element("span", "folder-name", folder.name),
-    leader,
-    element("span", "count", String(folder.count)),
-  );
-  return element("li", "", element("details", "", summary, renderLevel(folder)));
+function renderFolder(folder, parentPath, progress) {
+  const path = `${parentPath}${folder.name}`;
+  const summary = element("summary", "", element("span", "folder-name", folder.name));
+  if (progress.has(path)) {
+    const leader = element("span", "leader");
+    leader.setAttribute("aria-hidden", "true");
+    summary.append(leader, element("span", "progress", progress.get(path)));
+  }
+  const level = renderLevel(folder, `${path}/`, progress);
+  return element("li", "", element("details", "", summary, level));
 }
 
-function renderLevel({ folders, files }) {
-  return element("ul", "", ...folders.map(renderFolder), ...files.map(renderFile));
+function renderLevel({ folders, files }, path, progress) {
+  return element(
+    "ul",
+    "",
+    ...folders.map((folder) => renderFolder(folder, path, progress)),
+    ...files.map(renderFile),
+  );
+}
+
+// Without the problem index, folders are listed without a status.
+async function readProgress(tree, indexText) {
+  try {
+    return describeProgress(tree, parseCsv(await indexText));
+  } catch (error) {
+    console.error(error);
+    return new Map();
+  }
 }
 
 async function showCatalog() {
   try {
+    const indexText = readProblemIndex();
     const tree = buildTree(solvedPaths(await listFiles()));
-    contents.replaceChildren(renderLevel(tree));
+    contents.replaceChildren(renderLevel(tree, "", await readProgress(tree, indexText)));
     status.textContent = `${tree.count} solved`;
   } catch (error) {
     console.error(error);

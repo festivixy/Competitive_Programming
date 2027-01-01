@@ -117,7 +117,6 @@ summary::-webkit-details-marker {
   display: none;
 }
 
-.folder-name,
 .file-name {
   overflow-wrap: anywhere;
 }
@@ -147,8 +146,9 @@ summary:hover .folder-name,
     repeat-x;
 }
 
-.count {
-  font-variant-numeric: tabular-nums;
+.progress {
+  text-align: right;
+  text-wrap: balance;
 }
 
 .file {

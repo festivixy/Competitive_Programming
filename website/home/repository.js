@@ -35,6 +35,13 @@ export async function listFiles() {
   }
 }
 
+// The problem index is published next to the page.
+export async function readProblemIndex() {
+  const response = await fetch("problems.csv");
+  if (!response.ok) throw new Error(`problems.csv answered ${response.status}`);
+  return response.text();
+}
+
 export async function readFile(path) {
   const encodedPath = path.split("/").map(encodeURIComponent).join("/");
   const response = await fetch(
