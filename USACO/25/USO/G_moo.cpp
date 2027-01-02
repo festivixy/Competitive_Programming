@@ -1,59 +1,55 @@
 #include <bits/stdc++.h>
 using namespace std;
- 
-const long long MOD = 1000000007;
- 
-long long modexp(long long base, __int128 exp, long long mod) {
-    long long res = 1;
-    base %= mod;
-    while(exp > 0) {
-        if(exp & 1)
-            res = ( (__int128)res * base ) % mod;
-        base = ( (__int128)base * base ) % mod;
-        exp /= 2;
-    }
+
+using ll = long long;
+using pii = pair<int, int>;
+using pll = pair<ll, ll>;
+using vi = vector<int>;
+using vll = vector<ll>;
+using vii = vector<pii>;
+using vvi = vector<vi>;
+using vvll = vector<vll>;
+using vb = vector<bool>;
+using vs = vector<string>;
+
+#define f first
+#define s second
+#define pb push_back
+#define eb emplace_back
+#define all(x) (x).begin(), (x).end()
+#define rall(x) (x).rbegin(), (x).rend()
+#define sz(x) (int)(x).size()
+#define FOR(i,a,b) for(int i=(a);i<(b);++i)
+#define FORR(i,a,b) for(int i=(b)-1;i>=(a);--i)
+#define each(x, v) for (auto& x : v)
+
+const int N=1e6+5,P=1e9+7;
+ll h[N];
+
+ll pw(ll a,ll b){
+    ll res=1;
+    for(; b; b >>= 1, a = a*a%P) if(b&1) res=res*a%P;
     return res;
 }
- 
-long long modinv(long long x, long long mod) {
-    return modexp(x, mod - 2, mod);
-}
- 
+
 int main(){
     ios::sync_with_stdio(false);
     cin.tie(nullptr);
-    
-    long long K, L;
-    int N;
-    cin >> K >> N >> L;
-    string T;
-    cin >> T;
-    
-    long long countM = 0;
-    for(char c : T)
-        if(c == 'M')
-            countM++;
-    
-    long long prod = 1;
-    long long state = 0;
-    for(char c : T){
-        if(c == 'M'){
-            state += K;
-        } else { // 'O'
-            prod = (prod * (state % MOD)) % MOD;
-            state -= 1;
+
+    ll k, n, l; string a; cin >> k >> n >> l >> a;
+    h[0]=1;
+    FOR(i,1,n+1) h[i]=h[i-1]*i%P;
+
+    ll p=1, q=1;
+    int c=0;
+    FORR(i,0,n){
+        if(a[i]=='O'){
+            c++;
+            continue;
         }
+        p = p*h[c]%P;
+        c -= k;
+        q = q*h[c]%P*h[k]%P;
     }
-    
-    long long factK = 1;
-    for (int i = 1; i <= K; i++)
-        factK = (factK * i) % MOD;
-    
-    __int128 expFact = (__int128)L * countM;
-    long long denom = modexp(factK, expFact, MOD);
-    long long num = modexp(prod, L, MOD);
-    long long ans = (num * modinv(denom, MOD)) % MOD;
-    
-    cout << ans;
-    return 0;
+    cout << pw(p*pw(q,P-2)%P,l) << '\n';
 }

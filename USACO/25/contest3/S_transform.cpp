@@ -1,10 +1,46 @@
-#include <iostream>
+#include <bits/stdc++.h>
 using namespace std;
-typedef long long ll;
-ll gcd(ll x, ll y){while(y){ll t=x%y;x=y;y=t;}return x;}
-int main(){
 
-    //i got mad lmao
-    ios::sync_with_stdio(false);cin.tie(nullptr);int T;cin>>T;while(T--){ll a,b,c,d;cin>>a>>b>>c>>d;if(c<a||d<b){cout<<-1<<"\n";continue;}if(gcd(a,b)!=gcd(c,d)){cout<<-1<<"\n";continue;}ll cnt=0, x=c, y=d;while(x!=a||y!=b){if(x<a||y<b){cnt=-1;break;}if(x>y){ll t=(x-a)/y; if(t<1)t=1; x-=t*y; cnt+=t;} else if(y>x){ll t=(y-b)/x; if(t<1)t=1; y-=t*x; cnt+=t;} else {cnt=-1; break;}}cout<<cnt<<"\n";}return 0;
-    
+using ll = long long;
+using pii = pair<int, int>;
+using pll = pair<ll, ll>;
+using vi = vector<int>;
+using vll = vector<ll>;
+using vii = vector<pii>;
+using vvi = vector<vi>;
+using vvll = vector<vll>;
+using vb = vector<bool>;
+using vs = vector<string>;
+
+#define f first
+#define s second
+#define pb push_back
+#define eb emplace_back
+#define all(x) (x).begin(), (x).end()
+#define rall(x) (x).rbegin(), (x).rend()
+#define sz(x) (int)(x).size()
+#define FOR(i,a,b) for(int i=(a);i<(b);++i)
+#define FORR(i,a,b) for(int i=(b)-1;i>=(a);--i)
+#define each(x, v) for (auto& x : v)
+
+void solve(){
+    ll a, b, c, d, ans=0; cin >> a >> b >> c >> d;
+    while(c >= a && d >= b){
+        if(c < d) swap(a,b),swap(c,d);
+        if(d==b){
+            cout << ((c-a)%d ? -1 : ans+(c-a)/d) << '\n';
+            return;
+        }
+        ans += c/d;
+        c %= d;
+    }
+    cout << "-1\n";
+}
+
+int main(){
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+
+    int t; cin >> t;
+    while(t--) solve();
 }

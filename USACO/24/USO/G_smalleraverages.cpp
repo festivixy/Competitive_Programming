@@ -1,84 +1,61 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-const int MOD = 1'000'000'007;
+using ll = long long;
+using pii = pair<int, int>;
+using pll = pair<ll, ll>;
+using vi = vector<int>;
+using vll = vector<ll>;
+using vii = vector<pii>;
+using vvi = vector<vi>;
+using vvll = vector<vll>;
+using vb = vector<bool>;
+using vs = vector<string>;
 
-int main() {
+#define f first
+#define s second
+#define pb push_back
+#define eb emplace_back
+#define all(x) (x).begin(), (x).end()
+#define rall(x) (x).rbegin(), (x).rend()
+#define sz(x) (int)(x).size()
+#define FOR(i,a,b) for(int i=(a);i<(b);++i)
+#define FORR(i,a,b) for(int i=(b)-1;i>=(a);--i)
+#define each(x, v) for (auto& x : v)
+
+const int N=505,P=1e9+7;
+int a[N],b[N],p[N],o[N][N],d[N][N],g[N][N];
+
+int main(){
     ios::sync_with_stdio(false);
     cin.tie(nullptr);
 
-    int n;
-    cin >> n;
+    int n; cin >> n;
+    FOR(i,1,n+1) cin >> a[i], a[i]+=a[i-1];
+    FOR(i,1,n+1) cin >> b[i], b[i]+=b[i-1];
 
-    vector<long long> a(n + 1), b(n + 1);
-    for (int i = 1; i <= n; ++i) {
-        cin >> a[i];
-        a[i] += a[i - 1];
-    }
-    for (int i = 1; i <= n; ++i) {
-        cin >> b[i];
-        b[i] += b[i - 1];
-    }
-
-    vector<vector<int>> ro(n + 1), co(n + 1);
-
-    for (int i = 1; i <= n; ++i) {
-        ro[i].resize(i);
-        co[i].resize(i);
-        iota(ro[i].begin(), ro[i].end(), 0);
-        iota(co[i].begin(), co[i].end(), 0);
-
-        sort(ro[i].begin(), ro[i].end(), [&](int x, int y) {
-            return (a[i] - a[x]) * (i - y)
-                 < (a[i] - a[y]) * (i - x);
+    auto srt=[&](int *o,int *a,int i){
+        iota(o, o+i, 0);
+        sort(o, o+i, [&](int x,int y){
+            return ll(a[i]-a[x])*(i-y) < ll(a[i]-a[y])*(i-x);
         });
+    };
+    FOR(i,1,n+1) srt(o[i],b,i);
 
-        sort(co[i].begin(), co[i].end(), [&](int x, int y) {
-            return (b[i] - b[x]) * (i - y)
-                 < (b[i] - b[y]) * (i - x);
-        });
-    }
-
-    vector<vector<int>> dp(n + 1, vector<int>(n + 1));
-    dp[0][0] = 1;
-
-    for (int i = 1; i <= n; ++i) {
-        const auto &rord = ro[i];
-        vector<vector<int>> ps(i, vector<int>(n + 1));
-
-        for (int r = 0; r < i; ++r) {
-            int x = rord[r];
-            for (int y = 0; y <= n; ++y) {
-                ps[r][y] = dp[x][y];
-                if (r) {
-                    ps[r][y] += ps[r - 1][y];
-                    if (ps[r][y] >= MOD) ps[r][y] -= MOD;
-                }
+    d[0][0]=1;
+    FOR(i,1,n+1){
+        srt(p,a,i);
+        FOR(y,0,n) FOR(k,0,i) g[y][k+1]=(g[y][k]+d[p[k]][y])%P;
+        FOR(j,1,n+1){
+            int k=0;
+            ll z=0;
+            FOR(q,0,j){
+                int y=o[j][q];
+                while(k < i && ll(a[i]-a[p[k]])*(j-y) <= ll(b[j]-b[y])*(i-p[k])) k++;
+                z+=g[y][k];
             }
-        }
-
-        for (int j = 1; j <= n; ++j) {
-            int r = 0;
-
-            for (int y : co[j]) {
-                while (r < i) {
-                    int x = rord[r];
-
-                    long long lhs = (a[i] - a[x]) * (j - y);
-                    long long rhs = (b[j] - b[y]) * (i - x);
-
-                    if (lhs > rhs) break;
-                    ++r;
-                }
-
-                if (r) {
-                    dp[i][j] += ps[r - 1][y];
-                    if (dp[i][j] >= MOD) dp[i][j] -= MOD;
-                }
-            }
+            d[i][j]=z%P;
         }
     }
-
-    cout << dp[n][n] << '\n';
-    return 0;
+    cout << d[n][n] << '\n';
 }

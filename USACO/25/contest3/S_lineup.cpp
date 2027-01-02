@@ -1,87 +1,60 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-vector<int> computeB(const vector<int>& a) {
-    int n = a.size();
-    vector<int> temp;
-    temp.reserve(n);
-    int cur = 0; 
-    for (int i = n - 1; i >= 0; i--) {
-        if(a[i] >= cur) {
-            temp.push_back(a[i]);
-            cur = a[i];
+using ll = long long;
+using pii = pair<int, int>;
+using pll = pair<ll, ll>;
+using vi = vector<int>;
+using vll = vector<ll>;
+using vii = vector<pii>;
+using vvi = vector<vi>;
+using vvll = vector<vll>;
+using vb = vector<bool>;
+using vs = vector<string>;
+
+#define f first
+#define s second
+#define pb push_back
+#define eb emplace_back
+#define all(x) (x).begin(), (x).end()
+#define rall(x) (x).rbegin(), (x).rend()
+#define sz(x) (int)(x).size()
+#define FOR(i,a,b) for(int i=(a);i<(b);++i)
+#define FORR(i,a,b) for(int i=(b)-1;i>=(a);--i)
+#define each(x, v) for (auto& x : v)
+
+const int N=2e5+5;
+int a[N],m[N];
+
+void solve(){
+    int n; cin >> n;
+    FOR(i,0,n) cin >> a[i];
+    m[n]=0;
+    FORR(i,0,n) m[i]=max(a[i],m[i+1]);
+
+    vi res;
+    bool ok=true;
+    for(int i = 0, l = 0, g = 0; i < n; i++){
+        if(a[i] < m[i]){
+            g = max(g,a[i]);
+            continue;
         }
+        res.pb(a[i]);
+        if(ok && g && g >= m[i+1]){
+            ok=false;
+            a[i]=-1;
+            FORR(j,l,i+1) m[j]=max(a[j],m[j+1]);
+            i=l-1;
+        }else l=i+1;
+        g=0;
     }
-    reverse(temp.begin(), temp.end());
-    return temp;
+    FOR(i,0,sz(res)) cout << res[i] << " \n"[i==sz(res)-1];
 }
- 
-bool lexGreater(const vector<int>& A, const vector<int>& B) {
-    int m = min(A.size(), B.size());
-    for (int i = 0; i < m; i++){
-        if (A[i] != B[i])
-            return A[i] > B[i];
-    }
-    return A.size() > B.size();
-}
- 
+
 int main(){
     ios::sync_with_stdio(false);
     cin.tie(nullptr);
-    
-    int T; 
-    cin >> T;
-    while(T--){
-        int n; 
-        cin >> n;
-        vector<int> a(n);
-        for (int i = 0; i < n; i++){
-            cin >> a[i];
-        }
-        vector<int> b0 = computeB(a);
-        
-        
-        vector<int> S(n);
-        S[n - 1] = a[n - 1];
-        for (int i = n - 2; i >= 0; i--){
-            S[i] = max(a[i], S[i + 1]);
-        }
-        
-        int candidateIndex = -1;
-        for (int i = 0; i < n - 1; i++){
-            if(a[i] < S[i+1]){
-                candidateIndex = i;
-                break;
-            }
-        }
-        
-        vector<int> bestB = b0;
-        if(candidateIndex != -1) {
-            int candidateVal = S[candidateIndex+1];
-            int jCandidate = -1;
-            for (int j = n - 1; j > candidateIndex; j--){
-                if(a[j] == candidateVal) {
-                    jCandidate = j;
-                    break;
-                }
-            }
-            if(jCandidate != -1) {
-                vector<int> candidate = a;
-                int temp = candidate[jCandidate];
-                
-                for (int k = jCandidate; k > candidateIndex; k--) {
-                    candidate[k] = candidate[k-1];
-                }
-                candidate[candidateIndex] = temp;
-                vector<int> b1 = computeB(candidate);
-                if( lexGreater(b1, bestB) )
-                    bestB = b1;
-            }
-        }
-        
-        for (int i = 0; i < bestB.size(); i++){
-            cout << bestB[i] << (i + 1 == bestB.size() ? "\n" : " ");
-        }
-    }
-    return 0;
+
+    int t; cin >> t;
+    while(t--) solve();
 }

@@ -1,71 +1,58 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-int main() {
+using ll = long long;
+using pii = pair<int, int>;
+using pll = pair<ll, ll>;
+using vi = vector<int>;
+using vll = vector<ll>;
+using vii = vector<pii>;
+using vvi = vector<vi>;
+using vvll = vector<vll>;
+using vb = vector<bool>;
+using vs = vector<string>;
+
+#define f first
+#define s second
+#define pb push_back
+#define eb emplace_back
+#define all(x) (x).begin(), (x).end()
+#define rall(x) (x).rbegin(), (x).rend()
+#define sz(x) (int)(x).size()
+#define FOR(i,a,b) for(int i=(a);i<(b);++i)
+#define FORR(i,a,b) for(int i=(b)-1;i>=(a);--i)
+#define each(x, v) for (auto& x : v)
+
+const int N=5e5+5;
+int a[N],y[N],q[2*N];
+ll d[2*N];
+
+int main(){
     ios::sync_with_stdio(false);
     cin.tie(nullptr);
-    int N;
-    if (!(cin >> N)) return 0;
-    vector<long long> a(N);
-    for (int i = 0; i < N; i++) cin >> a[i];
-    int M = 3 * N;
-    vector<long long> b(M);
-    for (int i = 0; i < M; i++) b[i] = a[i % N];
 
-    vector<int> P(M), R(M);
-    {
-        vector<int> st;
-        for (int i = 0; i < M; i++) {
-            while (!st.empty() && b[st.back()] >= b[i]) st.pop_back();
-            P[i] = st.empty() ? -1 : st.back();
-            st.push_back(i);
+    int n, m=0; cin >> n;
+    FOR(i,0,n){
+        cin >> a[i];
+        y[i]=n;
+    }
+    FOR(i,0,2*n){
+        int k=a[i%n];
+        while(m && a[q[m-1]%n] > k){
+            int j=q[--m];
+            if(j < n) y[j]=min(n,i-j);
         }
-    }
-    {
-        vector<int> st;
-        for (int i = M - 1; i >= 0; i--) {
-            while (!st.empty() && b[st.back()] > b[i]) st.pop_back();
-            R[i] = st.empty() ? M : st.back();
-            st.push_back(i);
+        if(i >= n){
+            int x=i-q[m-1], z=y[i-n];
+            d[0]+=k, d[x]-=k, d[z]-=k, d[x+z]+=k;
         }
+        q[m++]=i;
     }
 
-    vector<long long> addK(N + 3, 0), addB(N + 3, 0);
-    auto add_range = [&](int l, int r, long long p, long long q, long long w) {
-        if (l > r) return;
-        if (r<1 || l>N) return;
-        l = max(l, 1); r = min(r, N);
-        p *= w; q *= w;
-        addK[l] += p; addK[r + 1] -= p;
-        addB[l] += q; addB[r + 1] -= q;
-        };
-
-    for (int i = N; i <= 3 * N - 2; i++) {
-        int L0 = i - P[i];
-        int R0 = R[i] - i;
-        int D = max(1, i - 2 * N + 2);
-        int A = min(L0, i - N + 1);
-        if (A <= 0 || A < D) continue;
-        int t = D + R0 - 1;
-        int U = A + R0 - 1;
-
-        add_range(D, min(A, t), 1, 1 - D, b[i]);
-        if (A >= t) add_range(t + 1, A, 0, R0, b[i]);
-        else        add_range(A + 1, t, 0, A - D + 1, b[i]);
-        add_range(max(A, t) + 1, U, -1, A + R0, b[i]);
+    ll ans=0, c=0;
+    FOR(i,1,n+1){
+        ans += c += d[i-1];
+        if(i > 1) cout << ans << '\n';
     }
-
-    vector<long long> ans(N + 2, 0);
-    long long k = 0, c = 0;
-    for (int L = 1; L <= N; L++) {
-        k += addK[L];
-        c += addB[L];
-        ans[L] = k * L + c;
-    }
-
-    for (int t = 1; t <= N; t++) {
-        int L = t + 1; if (L > N) L = N;
-        cout << ans[L] << "\n";
-    }
-    return 0;
+    cout << ans << '\n';
 }

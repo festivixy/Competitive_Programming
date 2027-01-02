@@ -2,54 +2,58 @@
 using namespace std;
 
 using ll = long long;
+using pii = pair<int, int>;
+using pll = pair<ll, ll>;
+using vi = vector<int>;
+using vll = vector<ll>;
+using vii = vector<pii>;
+using vvi = vector<vi>;
+using vvll = vector<vll>;
+using vb = vector<bool>;
+using vs = vector<string>;
 
-ll sum(ll l, ll r) {
-    return (l + r) * (r - l + 1) / 2;
+#define f first
+#define s second
+#define pb push_back
+#define eb emplace_back
+#define all(x) (x).begin(), (x).end()
+#define rall(x) (x).rbegin(), (x).rend()
+#define sz(x) (int)(x).size()
+#define FOR(i,a,b) for(int i=(a);i<(b);++i)
+#define FORR(i,a,b) for(int i=(b)-1;i>=(a);--i)
+#define each(x, v) for (auto& x : v)
+
+const int N=2e5+5;
+ll a[N];
+
+void solve(){
+    int n; cin >> n;
+    FOR(i,0,n) cin >> a[i];
+    sort(a, a+n, greater<ll>());
+
+    auto ok=[&](ll b){
+        ll t=b*(b+1)/2;
+        if(a[0] <= t) return true;
+        int c=0;
+        FOR(i,0,b){
+            while(c < n && a[c] >= t-i*(i+1ll)/2) c++;
+            if(c <= i+1) return true;
+        }
+        return false;
+    };
+    ll l=1, r=n;
+    while(l < r){
+        ll m=(l+r)/2;
+        if(ok(m)) r=m;
+        else l=m+1;
+    }
+    cout << min(a[0],l*(l+1)/2) << '\n';
 }
 
-int main() {
+int main(){
     ios::sync_with_stdio(false);
     cin.tie(nullptr);
 
-    int T;
-    cin >> T;
-
-    while (T--) {
-        int n;
-        cin >> n;
-
-        vector<ll> a(n);
-        for (ll &x : a) cin >> x;
-        sort(a.begin(), a.end());
-
-        auto ok = [&](int B) {
-            if (B == n) return true;
-
-            int c = 0;
-            int H = n - B;
-
-            for (int i = 0; i + 1 < n; ++i) {
-                while (c < B && sum(B - c, B) <= a[i])
-                    ++c;
-
-                if (i + 1 - c == H)
-                    return true;
-            }
-
-            return false;
-        };
-
-        int lo = 1, hi = n;
-
-        while (lo < hi) {
-            int mid = (lo + hi) >> 1;
-
-            if (ok(mid))
-                hi = mid;
-            else
-                lo = mid + 1;
-        }
-
-        cout << min(a.back(), sum(1, lo)) << '\n';
-    }
+    int t; cin >> t;
+    while(t--) solve();
 }

@@ -1,66 +1,52 @@
 #include <bits/stdc++.h>
 using namespace std;
+
+using ll = long long;
+using pii = pair<int, int>;
+using pll = pair<ll, ll>;
+using vi = vector<int>;
+using vll = vector<ll>;
+using vii = vector<pii>;
+using vvi = vector<vi>;
+using vvll = vector<vll>;
+using vb = vector<bool>;
+using vs = vector<string>;
+
+#define f first
+#define s second
+#define pb push_back
+#define eb emplace_back
+#define all(x) (x).begin(), (x).end()
+#define rall(x) (x).rbegin(), (x).rend()
+#define sz(x) (int)(x).size()
+#define FOR(i,a,b) for(int i=(a);i<(b);++i)
+#define FORR(i,a,b) for(int i=(b)-1;i>=(a);--i)
+#define each(x, v) for (auto& x : v)
+
+const int N=2005;
+bool g[N][N];
+int cnt[N/2][N/2];
+
 int main(){
     ios::sync_with_stdio(false);
     cin.tie(nullptr);
 
-    int N, U;
-    cin >> N >> U;
-    int half = N / 2;
-    
-    vector<string> grid(N);
-    for (int i = 0; i < N; i++){
-        cin >> grid[i];
-    }
-    
-    vector<vector<int>> groupCount(half, vector<int>(N, 0));
-    vector<vector<int>> groupCost(half, vector<int>(N, 0));
-    
-    long long totalOps = 0;
-    auto computeCost = [&](int count) -> int {
-        return m    in(count, 4 - count);
+    int n, q, ans=0; cin >> n >> q;
+    auto upd=[&](int i,int j){
+        int &c=cnt[min(i,n+1-i)][min(j,n+1-j)];
+        ans -= min(c,4-c);
+        c += (g[i][j]^=1) ? 1 : -1;
+        ans += min(c,4-c);
     };
-    
-    for (int i = 0; i < half; i++){
-        for (int j = half; j < N; j++){
-            
-            
-            int cnt = 0;
-            cnt += (grid[i][j] == '#');
-            cnt += (grid[i][N-1-j] == '#');
-            cnt += (grid[N-1-i][j] == '#');
-            cnt += (grid[N-1-i][N-1-j] == '#');
-            groupCount[i][j] = cnt;
-            groupCost[i][j] = computeCost(cnt);
-            totalOps += groupCost[i][j];
-        }
+    FOR(i,1,n+1) FOR(j,1,n+1){
+        char c; cin >> c;
+        if(c=='#') upd(i,j);
     }
-    cout << totalOps << "\n";
-    for (int u = 0; u < U; u++){
-        int r, c;
-        cin >> r >> c;
-        r--; c--;
-        int gr = min(r, N - 1 - r);
-        int gc = max(c, N - 1 - c);
-         
-        totalOps -= groupCost[gr][gc];
-        char newVal;
-        if(grid[r][c] == '#'){
-            newVal = '.';
-        } else {
-            newVal = '#';
-        }
-        grid[r][c] = newVal;
-        
-        if(newVal == '#'){
-            groupCount[gr][gc]++; 
-        } else {
-            groupCount[gr][gc]--;
-        }
-        
-        groupCost[gr][gc] = computeCost(groupCount[gr][gc]);
-        totalOps += groupCost[gr][gc];
-        cout << totalOps << "\n";
+
+    cout << ans << '\n';
+    while(q--){
+        int i, j; cin >> i >> j;
+        upd(i,j);
+        cout << ans << '\n';
     }
-    return 0;
 }

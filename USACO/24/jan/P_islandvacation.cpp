@@ -1,146 +1,120 @@
 #include <bits/stdc++.h>
 using namespace std;
+
+using ll = long long;
+using pii = pair<int, int>;
+using pll = pair<ll, ll>;
+using vi = vector<int>;
+using vll = vector<ll>;
+using vii = vector<pii>;
+using vvi = vector<vi>;
+using vvll = vector<vll>;
+using vb = vector<bool>;
+using vs = vector<string>;
+
+#define f first
+#define s second
+#define pb push_back
+#define eb emplace_back
+#define all(x) (x).begin(), (x).end()
+#define rall(x) (x).rbegin(), (x).rend()
+#define sz(x) (int)(x).size()
 #define FOR(i,a,b) for(int i=(a);i<(b);++i)
 #define FORR(i,a,b) for(int i=(b)-1;i>=(a);--i)
-#define all(x) begin(x),end(x)
-#define sz(x) (int)(x).size()
-typedef long long ll;
-typedef pair<int,int> pii;
-const int N=1e4+5;
-#ifdef LOCAL
-#define dbg(x) cerr<<#x<<"="<<(x)<<'\n'
-#else
-#define dbg(x)
-#endif
+#define each(x, v) for (auto& x : v)
 
-const ll MOD=1e9+7;
-vector<int> g[N];
-vector<vector<int>> cy[N];
-ll p[N],ar[N],en[N];
-ll E[N],LV[N];
-vector<ll> CE[N];
-//int par[N],ord[N],vis[N];
-int par[N],ord[N],dep[N],inc[N];
-
-ll pw(ll b,ll e){
-    ll r=1;
-    for(b%=MOD; e; e>>=1, b=b*b%MOD) if(e&1) r=r*b%MOD;
-    return r;
-}
+const int N=1e4+5,P=1e9+7;
+ll inv[N],p[N],h[N],w[N],ans[N];
+int o[N],id[N],pr[N];
+bool in[N];
 
 void solve(){
     int n, m; cin >> n >> m;
-    //FOR(i,1,n+1) cin >> p[i], g[i].clear(), vis[i]=0, ar[i]=0;
-    FOR(i,1,n+1) cin >> p[i], g[i].clear(), cy[i].clear(), dep[i]=-1, inc[i]=0, ar[i]=0;
-    FOR(i,0,m){
-        int a, b; cin >> a >> b;
-        g[a].push_back(b);
-        g[b].push_back(a);
+    FOR(i,1,n+1){
+        cin >> p[i];
+        h[i]=id[i]=in[i]=0;
+    }
+    vvi g(n+1);
+    vii e(m);
+    for(auto &[u, v] : e){
+        cin >> u >> v;
+        g[u].pb(v),g[v].pb(u);
     }
 
-    int k=0;
-    //auto dfs=[&](auto&&dfs,int v,int u)->void{
-    //    vis[v]=1;
-    //    par[v]=u;
-    //    ord[k++]=v;
-    //    for(int x : g[v]) if(!vis[x]) dfs(dfs,x,v);
-    //};
-    //dfs(dfs,1,0);
-    auto dfs=[&](auto&&dfs,int v,int u,int d)->void{
-        dep[v]=d;
-        par[v]=u;
-        ord[k++]=v;
-        for(int x : g[v]){
-            if(dep[x]<0) dfs(dfs,x,v,d+1);
-            else if(x != u && dep[x]<dep[v]){
-                vector<int> c;
-                for(int y = v; y != x; y = par[y]) c.push_back(y), inc[y]=1;
-                reverse(all(c));
-                cy[x].push_back(c);
-            }
+    int k=1;
+    o[1]=id[1]=1, pr[1]=0;
+    FOR(i,1,n+1) each(v, g[o[i]]) if(!id[v]) o[id[v]=++k]=v, pr[v]=o[i];
+    vector<vvi> c(n+1);
+    for(auto [u, v] : e) if(pr[u] != v && pr[v] != u){
+        vi x, y;
+        while(u != v){
+            if(id[u] > id[v]) x.pb(u), in[u]=1, u=pr[u];
+            else y.pb(v), in[v]=1, v=pr[v];
         }
+        reverse(all(x));
+        x.insert(x.end(),all(y));
+        c[u].pb(x);
+    }
+
+    auto ev=[&](const vll &a,int v){
+        ll q=1, x=0, y=0;
+        FOR(i,0,sz(a)){
+            int d=sz(g[v])-(v > 1)-2*i;
+            ll z=a[i]*q%P;
+            if(!d){
+                x=(x+z)%P;
+                break;
+            }
+            ll b=(1-p[v]+P)*inv[d]%P;
+            x=(x+z*p[v])%P, y=(y+z*b)%P;
+            q=q*b%P*2*(i+1)%P;
+        }
+        return pll(x,y);
     };
-    dfs(dfs,1,0,0);
-
-    FORR(i,0,n){
-        int v=ord[i], c=sz(g[v])-(v!=1), z=sz(cy[v]);
-        CE[v].assign(z,0);
-        if(!c){E[v]=1, LV[v]=0; continue;}
-        ll q=(1-p[v]+MOD)%MOD;
-        vector<ll> w(z), cf(z+1), es(z+1), tt(z+1);
-        FOR(j,0,z){
-            ll r=1;
-            for(int x : cy[v][j]) r=r*LV[x]%MOD;
-            w[j]=2*r%MOD;
+    auto mul=[&](const vi &x){
+        ll z=1;
+        each(u, x) z=z*w[u]%P;
+        return z;
+    };
+    vvll a(n+1);
+    FORR(i,1,n+1){
+        int v=o[i];
+        a[v]={1};
+        each(x, c[v]){
+            ll z=mul(x);
+            a[v].pb(0);
+            FORR(j,1,sz(a[v])) a[v][j]=(a[v][j]+a[v][j-1]*z)%P;
         }
-        cf[0]=1;
-        FOR(j,0,z) cf[j+1]=cf[j]*(j+1)%MOD*q%MOD*pw(c-2*j,MOD-2)%MOD;
-        es[0]=1;
-        FOR(b,0,z) FORR(j,0,b+1) es[j+1]=(es[j+1]+es[j]*w[b])%MOD;
-
-        ll e=0, lv=0;
-        FOR(j,0,z+1){
-            int kk=c-2*j;
-            e=(e+cf[j]*es[j]%MOD*(kk ? p[v] : 1))%MOD;
-            if(kk) tt[j]=cf[j]*q%MOD*pw(kk,MOD-2)%MOD;
-            lv=(lv+es[j]*tt[j])%MOD;
-        }
-        FOR(b,0,z){
-            ll y=1;
-            FOR(j,0,z){
-                if(j) y=(es[j]-w[b]*y%MOD+MOD)%MOD;
-                CE[v][b]=(CE[v][b]+y*tt[j])%MOD;
-            }
-        }
-        E[v]=e, LV[v]=lv;
+        w[v]=ev(a[v],v).s;
     }
 
-    ar[1]=1;
-    FOR(i,0,n){
-        //int v=ord[i], c=0;
-        //for(int x : g[v]) if(par[x]==v) c++;
-        //if(!c){en[v]=ar[v]; continue;}
-        //en[v]=ar[v]*p[v]%MOD;
-        //ll t=ar[v]*(1-p[v]+MOD)%MOD*pw(c,MOD-2)%MOD;
-        //for(int x : g[v]) if(par[x]==v) ar[x]=t;
-        //int v=ord[i], c=sz(g[v])-(v!=1);
-        //if(!c){en[v]=ar[v]; continue;}
-        //en[v]=ar[v]*p[v]%MOD;
-        //ll t=ar[v]*(1-p[v]+MOD)%MOD*pw(c,MOD-2)%MOD;
-        //for(int x : g[v]) if(par[x]==v && !inc[x]) ar[x]=t;
-        //for(auto &cc : cy[v]){
-        //    FOR(d,0,2){
-        //        ll cur=t;
-        //        FOR(j,0,sz(cc)){
-        //            int x = d ? cc[sz(cc)-1-j] : cc[j];
-        //            ar[x]=(ar[x]+cur)%MOD;
-        //            cur=cur*(1-p[x]+MOD)%MOD*pw(sz(g[x])-1,MOD-2)%MOD;
-        //        }
-        //        en[v]=(en[v]+cur)%MOD;
-        //    }
-        //}
-        int v=ord[i];
-        en[v]=ar[v]*E[v]%MOD;
-        for(int x : g[v]) if(par[x]==v && !inc[x]) ar[x]=ar[v]*LV[v]%MOD;
-        FOR(b,0,sz(cy[v])){
-            auto &cc=cy[v][b];
-            FOR(d,0,2){
-                ll cur=ar[v]*CE[v][b]%MOD;
-                FOR(j,0,sz(cc)){
-                    int x = d ? cc[sz(cc)-1-j] : cc[j];
-                    ar[x]=(ar[x]+cur)%MOD;
-                    cur=cur*LV[x]%MOD;
-                }
+    h[1]=1;
+    FOR(i,1,n+1){
+        int v=o[i];
+        ans[v]=h[v]*ev(a[v],v).f%P;
+        each(u, g[v]) if(pr[u]==v && !in[u]) h[u]=h[v]*w[v]%P;
+        each(x, c[v]){
+            ll z=mul(x);
+            vll b=a[v];
+            FOR(j,1,sz(b)) b[j]=(b[j]+(P-z)*b[j-1])%P;
+            b.pop_back();
+            z=h[v]*ev(b,v).s%P;
+            FOR(t,0,2){
+                ll y=z;
+                each(u, x) h[u]=(h[u]+y)%P, y=y*w[u]%P;
+                reverse(all(x));
             }
         }
     }
-
-    FOR(i,1,n+1) cout << en[i] << " \n"[i==n];
+    FOR(i,1,n+1) cout << ans[i] << " \n"[i==n];
 }
 
 int main(){
     ios::sync_with_stdio(false);
     cin.tie(nullptr);
+
+    inv[1]=1;
+    FOR(i,2,N) inv[i]=(P-P/i)*inv[P%i]%P;
     int t; cin >> t;
     while(t--) solve();
 }

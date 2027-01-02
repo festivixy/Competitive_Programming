@@ -1,84 +1,68 @@
 #include <bits/stdc++.h>
 using namespace std;
+
+using ll = long long;
+using pii = pair<int, int>;
+using pll = pair<ll, ll>;
+using vi = vector<int>;
+using vll = vector<ll>;
+using vii = vector<pii>;
+using vvi = vector<vi>;
+using vvll = vector<vll>;
+using vb = vector<bool>;
+using vs = vector<string>;
+
+#define f first
+#define s second
+#define pb push_back
+#define eb emplace_back
+#define all(x) (x).begin(), (x).end()
+#define rall(x) (x).rbegin(), (x).rend()
+#define sz(x) (int)(x).size()
 #define FOR(i,a,b) for(int i=(a);i<(b);++i)
 #define FORR(i,a,b) for(int i=(b)-1;i>=(a);--i)
-#define all(x) begin(x),end(x)
-#define sz(x) (int)(x).size()
-typedef long long ll;
-typedef pair<int,int> pii;
-const int N=305;
-#ifdef LOCAL
-#define dbg(x) cerr<<#x<<"="<<(x)<<'\n'
-#else
-#define dbg(x)
-#endif
+#define each(x, v) for (auto& x : v)
 
-const int B=2e6;
-int a[N],v[N],c[8],x[8],y[8],sm[128],f[N][128],w[N][128][N];
-bool st[N];
+const int N=305,INF=1e9;
+int a[N],b[N],c[N],lo[7],hi[7],w[128];
+int t[N][128],d[N][N][128];
 
 int main(){
     ios::sync_with_stdio(false);
     cin.tie(nullptr);
-    int n, k; cin >> n >> k;
+
+    int n, k, g=0, m=0, ans=-2e6; cin >> n >> k;
     FOR(i,1,n+1) cin >> a[i];
-    FOR(i,0,k){
-        int j; cin >> j;
-        st[j]=1;
+    a[0]=a[n+1]=1e6;
+    for(int i = 0, p = 0, x; i <= k; i++, p = x){
+        x=n+1;
+        if(i < k) cin >> x;
+        FOR(j,p+1,x) ans+=b[m++]=a[j];
+        ans+=max(a[p],a[x]);
+        if(x-p < 2) continue;
+        lo[g]=min(a[p],a[x]), hi[g]=max(a[p],a[x]);
+        w[1<<g++]=x-p-1;
     }
-    //vector<int> fr, v;
-    //FOR(i,1,n+1) if(!st[i]) fr.push_back(i), v.push_back(a[i]);
-    //sort(all(v));
-    st[0]=st[n+1]=1, a[0]=a[n+1]=B;
-    // segment = sum S + min(L,R) + hi-lo, sentinel ends add B each
-    int m=0, g=0, ans=-2*B;
-    for(int l=0, r; l <= n; l=r){
-        for(r = l+1; !st[r]; r++);
-        int lo=min(a[l],a[r]), hi=max(a[l],a[r]);
-        ans += lo;
-        if(r-l == 1){ans += hi-lo; continue;}
-        x[g]=lo, y[g]=hi, c[g++]=r-l-1;
-        FOR(j,l+1,r) v[++m]=a[j], ans += a[j];
-    }
-    sort(v+1,v+m+1);
-    FOR(s,1,1<<g) sm[s] = sm[s&(s-1)]+c[__builtin_ctz(s)];
+    sort(b, b+m);
 
-    //ll ans=LLONG_MAX;
-    //do{
-    //    FOR(i,0,sz(fr)) a[fr[i]]=v[i];
-    //    ll cur=0;
-    //    FOR(i,1,n) cur+=max(a[i],a[i+1]);
-    //    ans=min(ans,cur);
-    //}while(next_permutation(all(v)));
-    // f[p][s]: v[p..p+sm[s]) split non-crossing into s; w: plus t wildcards between blocks
-    FORR(p,1,m+1){
-        FOR(s,1,1<<g){
-            if(p+sm[s]-1 > m) continue;
-            int r=INT_MAX;
-            FOR(j,0,g) if(s>>j&1){
-                int o=s^(1<<j)/*, e=p+c[j]-1*/;
-                //r=min(r, max(y[j],v[e])-min(x[j],v[p])+f[e+1][o]);
-                if(c[j] == 1){
-                    r=min(r, max(y[j],v[p])-min(x[j],v[p])+f[p+1][o]);
-                    continue;
-                }
-                for(int q=o; ; q=(q-1)&o){
-                    int e=p+sm[q]+c[j]-1;
-                    r=min(r, max(y[j],v[e])-min(x[j],v[p])+w[p+1][q][c[j]-2]+f[e+1][o^q]);
-                    if(!q) break;
-                }
-            }
-            f[p][s]=r;
-        }
-        FOR(s,1,1<<g){
-            int tm=m-p+2-sm[s], *cur=w[p][s];
-            FOR(t,0,tm) cur[t] = t ? w[p+1][s][t-1] : INT_MAX;
-            for(int q=s; q; q=(q-1)&s){
-                int fq=f[p][q], *nx=w[p+sm[q]][s^q];
-                FOR(t,0,tm) cur[t]=min(cur[t], fq+nx[t]);
+    FOR(x,1,1<<g) w[x]=w[x&(x-1)]+w[x&-x];
+    FORR(l,0,m+1){
+        FOR(x,1,1<<g){
+            int r=l+w[x];
+            t[l][x]=INF;
+            if(r > m) continue;
+            FOR(j,0,g) if(x>>j&1 && (w[1<<j] > 1 || x==1<<j)){
+                int v=max(0,lo[j]-b[l])+max(0,b[r-1]-hi[j]);
+                if(r-l > 1) v+=d[l+1][r-1][x^(1<<j)];
+                t[l][x]=min(t[l][x],v);
             }
         }
+        FOR(r,l,m+1) FOR(x,1,1<<g){
+            int &v = d[l][r][x] = INF;
+            if(w[x] > r-l) continue;
+            if(w[x] < r-l) v=d[l+1][r][x];
+            for(int y = x; y; y = (y-1)&x) v=min(v,t[l][y]+d[l+w[y]][r][x^y]);
+        }
     }
-
-    cout << ans+f[1][(1<<g)-1] << '\n';
+    cout << ans+d[0][m][(1<<g)-1] << '\n';
 }

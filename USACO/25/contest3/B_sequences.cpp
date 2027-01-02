@@ -1,42 +1,51 @@
 #include <bits/stdc++.h>
 using namespace std;
-int main(){
-    int T;cin >> T;
-    while(T--){
-        int N, K;cin >> N >> K;
-        vector<int> S(N);
-        for(int i=0;i<N;i++) cin >> S[i];
-        const int INF = 1e9;
-        vector<vector<int>> dp(N, vector<int>(N, INF));
-        for(int i=0;i<N;i++) dp[i][i]=1;
-        for(int len=2;len<=N;len++){
-            for(int l=0;l+len-1<N;l++){
-                int r=l+len-1;
-                bool same = true;
-                for(int i=l+1;i<=r;i++){
-                    if(S[i]!=S[l]) {same = false; break;}
-                }
-                if(same) dp[l][r]=1;
-                for(int m=l+1;m<=r;m++){
-                    dp[l][r] = min(dp[l][r], dp[l][m-1] + dp[m][r]);
-                }
-                int L = r-l+1;
-                for(int d=1; d<=L; d++){
-                    if(L % d == 0){
-                        int times = L / d;
-                        if(times < 2) continue;
-                        bool ok = true;
-                        for(int t=1;t<times && ok;t++){
-                            for(int i=0;i<d;i++){
-                                if(S[l+i] != S[l+t*d+i]) {ok = false; break;}
-                            }
-                        }
-                        if(ok) dp[l][r] = min(dp[l][r], dp[l][l+d-1]);
-                    }
-                }
-            }
+
+using ll = long long;
+using pii = pair<int, int>;
+using pll = pair<ll, ll>;
+using vi = vector<int>;
+using vll = vector<ll>;
+using vii = vector<pii>;
+using vvi = vector<vi>;
+using vvll = vector<vll>;
+using vb = vector<bool>;
+using vs = vector<string>;
+
+#define f first
+#define s second
+#define pb push_back
+#define eb emplace_back
+#define all(x) (x).begin(), (x).end()
+#define rall(x) (x).rbegin(), (x).rend()
+#define sz(x) (int)(x).size()
+#define FOR(i,a,b) for(int i=(a);i<(b);++i)
+#define FORR(i,a,b) for(int i=(b)-1;i>=(a);--i)
+#define each(x, v) for (auto& x : v)
+
+const int N=105;
+int a[N],d[N][N],h[N][N];
+
+void solve(){
+    int n, k; cin >> n >> k;
+    FOR(i,0,n) cin >> a[i];
+
+    FORR(l,0,n){
+        h[l+1][n]=0;
+        FOR(r,l,n){
+            int m=r-l+1;
+            h[l][r] = a[l]==a[r] ? h[l+1][r+1]+1 : 0;
+            d[l][r]=m;
+            FOR(p,1,m) d[l][r] = min(d[l][r],d[l][l+p-1]+(m%p==0 && h[l][l+p] >= m-p ? 0 : d[l+p][r]));
         }
-        cout << (dp[0][N-1] <= K ? "YES" : "NO") << "\n";
     }
-    return 0;
+    cout << (d[0][n-1] <= k ? "YES\n" : "NO\n");
+}
+
+int main(){
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+
+    int t; cin >> t;
+    while(t--) solve();
 }

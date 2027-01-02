@@ -1,60 +1,70 @@
-#include <iostream>
-#include <vector>
-#include <algorithm>
+#include <bits/stdc++.h>
 using namespace std;
- 
+
+using ll = long long;
+using pii = pair<int, int>;
+using pll = pair<ll, ll>;
+using vi = vector<int>;
+using vll = vector<ll>;
+using vii = vector<pii>;
+using vvi = vector<vi>;
+using vvll = vector<vll>;
+using vb = vector<bool>;
+using vs = vector<string>;
+
+#define f first
+#define s second
+#define pb push_back
+#define eb emplace_back
+#define all(x) (x).begin(), (x).end()
+#define rall(x) (x).rbegin(), (x).rend()
+#define sz(x) (int)(x).size()
+#define FOR(i,a,b) for(int i=(a);i<(b);++i)
+#define FORR(i,a,b) for(int i=(b)-1;i>=(a);--i)
+#define each(x, v) for (auto& x : v)
+
+const int N=2e5+5;
+int a[N],c[N],l[N],r[N];
+set<int> g[N];
+
 int main(){
     ios::sync_with_stdio(false);
     cin.tie(nullptr);
-    
-    int N, Q;
-    cin >> N >> Q;
-    
-    vector<int> cowVotes(N);
-    vector<int> f(N+1, 0);
-    
-    for (int i = 0; i < N; i++){
-        cin >> cowVotes[i];
-        f[cowVotes[i]]++;
+
+    int n, q; cin >> n >> q;
+    FOR(i,1,n+1){
+        cin >> a[i];
+        c[a[i]]++;
     }
-    
-    for (int q = 0; q < Q; q++){
-        int i, x;
-        cin >> i >> x;
-        int old = cowVotes[i-1];
-        if(old != x){
-            cowVotes[i-1] = x;
-            f[old]--;
-            f[x]++;
+
+    vi v;
+    auto upd=[&](int x,int d){
+        int k=c[x];
+        if(k && d){
+            g[k].erase(x);
+            if(sz(g[k])) l[k]=*g[k].begin(), r[k]=*g[k].rbegin();
+            else v.erase(lower_bound(all(v),k));
         }
-        
-        vector<int> S;
-        for (int c = 1; c <= N; c++){
-            if(f[c] > 0)
-                S.push_back(c);
-        }
-    
-        if(S.size() < 2){
-            cout << 0 << "\n";
-            continue;
-        }
-        
-        int F = 0;
-        for (int c = 1; c <= N; c++){
-            F = max(F, f[c]);
-        }
-        
-        int ans = 0;
-        for (size_t i = 0; i < S.size(); i++){
-            for (size_t j = i+1; j < S.size(); j++){
-                int c1 = S[i], c2 = S[j];            
-                if(f[c1] == F || f[c2] == F || (f[c1] + f[c2] >= F))
-                    ans = max(ans, c2 - c1);
+        k = c[x] += d;
+        if(!k) return;
+        if(g[k].empty()) v.insert(lower_bound(all(v),k), k);
+        g[k].insert(x);
+        l[k]=*g[k].begin(), r[k]=*g[k].rbegin();
+    };
+    FOR(x,1,n+1) upd(x,0);
+
+    while(q--){
+        int i, x; cin >> i >> x;
+        upd(a[i],-1),upd(a[i]=x,1);
+
+        int ans=0, lo=n, hi=0, j=sz(v), m=v.back();
+        each(k, v){
+            while(j && v[j-1]+k >= m){
+                j--;
+                lo=min(lo,l[v[j]]), hi=max(hi,r[v[j]]);
             }
+            ans = max({ans,hi-l[k],r[k]-lo});
         }
-        
-        cout << ans << "\n";
+        cout << ans << '\n';
     }
-    
-    return 0;
 }

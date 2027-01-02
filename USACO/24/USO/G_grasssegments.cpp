@@ -1,94 +1,57 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-struct BIT {
-    int n;
-    vector<int> t;
+using ll = long long;
+using pii = pair<int, int>;
+using pll = pair<ll, ll>;
+using vi = vector<int>;
+using vll = vector<ll>;
+using vii = vector<pii>;
+using vvi = vector<vi>;
+using vvll = vector<vll>;
+using vb = vector<bool>;
+using vs = vector<string>;
 
-    BIT(int n = 0) : n(n), t(n + 1) {}
+#define f first
+#define s second
+#define pb push_back
+#define eb emplace_back
+#define all(x) (x).begin(), (x).end()
+#define rall(x) (x).rbegin(), (x).rend()
+#define sz(x) (int)(x).size()
+#define FOR(i,a,b) for(int i=(a);i<(b);++i)
+#define FORR(i,a,b) for(int i=(b)-1;i>=(a);--i)
+#define each(x, v) for (auto& x : v)
 
-    void add(int p, int v) {
-        for (++p; p <= n; p += p & -p) t[p] += v;
-    }
+const int N=2e5+5;
+array<int,3> p[N];
+int x[2][N],t[2][N],o[N],q[N],ans[N];
 
-    int sum(int p) const {
-        int s = 0;
-        for (; p > 0; p -= p & -p) s += t[p];
-        return s;
-    }
-};
-
-struct Seg {
-    int l, r, k, id;
-
-    int len() const {
-        return r - l;
-    }
-};
-
-int main() {
+int main(){
     ios::sync_with_stdio(false);
     cin.tie(nullptr);
 
-    int n;
-    cin >> n;
-
-    vector<Seg> a(n);
-    vector<int> xs;
-    xs.reserve(2 * n);
-
-    for (int i = 0; i < n; ++i) {
-        cin >> a[i].l >> a[i].r >> a[i].k;
-        a[i].id = i;
-        xs.push_back(a[i].l);
-        xs.push_back(a[i].r);
+    int n; cin >> n;
+    FOR(i,0,n){
+        auto &[l, r, k]=p[i];
+        cin >> l >> r >> k;
+        x[0][i]=l, x[1][i]=r;
+        o[i]=q[i]=i;
     }
+    FOR(z,0,2) sort(x[z], x[z]+n);
+    sort(o, o+n, [&](int i,int j){return p[i][1]-p[i][0] > p[j][1]-p[j][0];});
+    sort(q, q+n, [&](int i,int j){return p[i][2] > p[j][2];});
 
-    sort(xs.begin(), xs.end());
-    xs.erase(unique(xs.begin(), xs.end()), xs.end());
-
-    vector<int> byLen(n), byK(n);
-    iota(byLen.begin(), byLen.end(), 0);
-    iota(byK.begin(), byK.end(), 0);
-
-    sort(byLen.begin(), byLen.end(), [&](int x, int y) {
-        return a[x].len() > a[y].len();
-    });
-
-    sort(byK.begin(), byK.end(), [&](int x, int y) {
-        return a[x].k > a[y].k;
-    });
-
-    BIT bl(xs.size()), br(xs.size());
-    vector<int> ans(n);
-
-    int p = 0, cnt = 0;
-
-    for (int qi : byK) {
-        while (p < n && a[byLen[p]].len() >= a[qi].k) {
-            int j = byLen[p++];
-
-            int il = lower_bound(xs.begin(), xs.end(), a[j].l) - xs.begin();
-            int ir = lower_bound(xs.begin(), xs.end(), a[j].r) - xs.begin();
-
-            bl.add(il, 1);
-            br.add(ir, 1);
-            ++cnt;
-        }
-
-        int x = lower_bound(
-            xs.begin(), xs.end(), a[qi].l + a[qi].k
-        ) - xs.begin();
-
-        int y = upper_bound(
-            xs.begin(), xs.end(), a[qi].r - a[qi].k
-        ) - xs.begin();
-
-        int leftBad = br.sum(x);
-        int rightBad = cnt - bl.sum(y);
-
-        ans[qi] = cnt - 1 - leftBad - rightBad;
+    auto get=[&](int z,int v){
+        int res=0;
+        for(int i = lower_bound(x[z], x[z]+n, v)-x[z]; i; i -= i&-i) res+=t[z][i];
+        return res;
+    };
+    for(int i = 0, j = 0; i < n; i++){
+        auto [l, r, k]=p[q[i]];
+        for(; j < n && p[o[j]][1]-p[o[j]][0] >= k; j++) FOR(z,0,2)
+            for(int e = lower_bound(x[z], x[z]+n, p[o[j]][z])-x[z]+1; e <= n; e += e&-e) t[z][e]++;
+        ans[q[i]]=get(0,r-k+1)-get(1,l+k)-1;
     }
-
-    for (int x : ans) cout << x << '\n';
+    FOR(i,0,n) cout << ans[i] << '\n';
 }

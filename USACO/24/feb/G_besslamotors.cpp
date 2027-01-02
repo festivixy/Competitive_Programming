@@ -2,68 +2,54 @@
 using namespace std;
 
 using ll = long long;
-using State = tuple<ll, int, int>;
+using pii = pair<int, int>;
+using pll = pair<ll, ll>;
+using vi = vector<int>;
+using vll = vector<ll>;
+using vii = vector<pii>;
+using vvi = vector<vi>;
+using vvll = vector<vll>;
+using vb = vector<bool>;
+using vs = vector<string>;
 
-struct Edge {
-    int v;
-    ll w;
-};
+#define f first
+#define s second
+#define pb push_back
+#define eb emplace_back
+#define all(x) (x).begin(), (x).end()
+#define rall(x) (x).rbegin(), (x).rend()
+#define sz(x) (int)(x).size()
+#define FOR(i,a,b) for(int i=(a);i<(b);++i)
+#define FORR(i,a,b) for(int i=(b)-1;i>=(a);--i)
+#define each(x, v) for (auto& x : v)
 
-int main() {
+const int N=5e4+5;
+vii g[N];
+vi c[N];
+
+int main(){
     ios::sync_with_stdio(false);
     cin.tie(nullptr);
 
-    int n, m, c, k;
-    ll r;
-    cin >> n >> m >> c >> r >> k;
-
-    vector<vector<Edge>> g(n);
-
-    while (m--) {
-        int u, v;
-        ll w;
-        cin >> u >> v >> w;
-        --u, --v;
-        g[u].push_back({v, w});
-        g[v].push_back({u, w});
+    int n, m, b, r, k; cin >> n >> m >> b >> r >> k;
+    while(m--){
+        int u, v, w; cin >> u >> v >> w;
+        g[u].pb({v,w}),g[v].pb({u,w});
     }
 
-    priority_queue<State, vector<State>, greater<State>> pq;
-
-    vector<array<int, 10>> src(n);
-    vector<unsigned char> cnt(n);
-
-    for (int s = 0; s < c; ++s)
-        pq.emplace(0, s, s);
-
-    while (!pq.empty()) {
-        auto [d, u, s] = pq.top();
-        pq.pop();
-
-        if (d > r || cnt[u] == k) continue;
-
-        bool seen = false;
-        for (int i = 0; i < cnt[u]; ++i)
-            if (src[u][i] == s) {
-                seen = true;
-                break;
-            }
-
-        if (seen) continue;
-
-        src[u][cnt[u]++] = s;
-
-        for (auto [v, w] : g[u]) {
-            if (cnt[v] < k && w <= r - d)
-                pq.emplace(d + w, v, s);
-        }
+    using ar = array<int,3>;
+    priority_queue<ar,vector<ar>,greater<ar>> q;
+    FOR(i,1,b+1) q.push({0,i,i});
+    while(!q.empty()){
+        auto [d, u, x]=q.top();
+        q.pop();
+        if(sz(c[u])==k || find(all(c[u]),x) != c[u].end()) continue;
+        c[u].pb(x);
+        for(auto [v, w] : g[u]) if(w <= r-d && sz(c[v]) < k) q.push({d+w,v,x});
     }
 
-    vector<int> ans;
-    for (int u = c; u < n; ++u)
-        if (cnt[u] == k)
-            ans.push_back(u + 1);
-
-    cout << ans.size() << '\n';
-    for (int u : ans) cout << u << '\n';
+    vi ans;
+    FOR(i,b+1,n+1) if(sz(c[i])==k) ans.pb(i);
+    cout << sz(ans) << '\n';
+    each(x, ans) cout << x << '\n';
 }

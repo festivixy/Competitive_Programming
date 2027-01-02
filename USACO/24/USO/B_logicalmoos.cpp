@@ -1,77 +1,51 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-int main() {
+using ll = long long;
+using pii = pair<int, int>;
+using pll = pair<ll, ll>;
+using vi = vector<int>;
+using vll = vector<ll>;
+using vii = vector<pii>;
+using vvi = vector<vi>;
+using vvll = vector<vll>;
+using vb = vector<bool>;
+using vs = vector<string>;
+
+#define f first
+#define s second
+#define pb push_back
+#define eb emplace_back
+#define all(x) (x).begin(), (x).end()
+#define rall(x) (x).rbegin(), (x).rend()
+#define sz(x) (int)(x).size()
+#define FOR(i,a,b) for(int i=(a);i<(b);++i)
+#define FORR(i,a,b) for(int i=(b)-1;i>=(a);--i)
+#define each(x, v) for (auto& x : v)
+
+const int N=2e5+5;
+bool a[2][N],o[2][N];
+string w[N];
+
+int main(){
     ios::sync_with_stdio(false);
     cin.tie(nullptr);
 
-    int n, q;
-    cin >> n >> q;
-
-    vector<string> s(n);
-    for (auto &x : s) cin >> x;
-
-    int m = (n + 1) / 2;
-    vector<int> a(m), grp(m), pf(m + 1);
-
-    for (int i = 0; i < m; ++i) {
-        a[i] = s[2 * i] == "true";
-        pf[i + 1] = pf[i] + !a[i];
+    int n, q; cin >> n >> q;
+    FOR(i,1,n+1) cin >> w[i];
+    FOR(z,0,2){
+        bool x=1, y=0;
+        FOR(k,1,n+1){
+            int i = z ? n+1-k : k;
+            a[z][i]=x, o[z][i]=y;
+            if(k&1) x &= w[i]=="true";
+            else if(w[i]=="or") y|=x, x=1;
+        }
     }
-
-    int g = 0;
-    grp[0] = 0;
-
-    for (int i = 1; i < m; ++i) {
-        if (s[2 * i - 1] == "or") ++g;
-        grp[i] = g;
+    while(q--){
+        int l, r; string t; cin >> l >> r >> t;
+        bool x=o[0][l]||o[1][r], y=a[0][l]&&a[1][r];
+        cout << ((t=="true" ? x || y : !x) ? 'Y' : 'N');
     }
-
-    ++g;
-
-    vector<int> lo(g, m), hi(g, -1), ok(g, 1);
-
-    for (int i = 0; i < m; ++i) {
-        int id = grp[i];
-        lo[id] = min(lo[id], i);
-        hi[id] = max(hi[id], i);
-        ok[id] &= a[i];
-    }
-
-    vector<int> pg(g + 1);
-    for (int i = 0; i < g; ++i)
-        pg[i + 1] = pg[i] + ok[i];
-
-    auto all_true = [&](int l, int r) {
-        return l > r || pf[r + 1] == pf[l];
-    };
-
-    string ans;
-    ans.reserve(q);
-
-    while (q--) {
-        int l, r;
-        string want;
-        cin >> l >> r >> want;
-
-        int L = (l - 1) / 2;
-        int R = (r - 1) / 2;
-        int x = grp[L], y = grp[R];
-
-        bool outside =
-            pg[x] > 0 ||
-            pg[g] - pg[y + 1] > 0;
-
-        bool tails =
-            all_true(lo[x], L - 1) &&
-            all_true(R + 1, hi[y]);
-
-        bool can = want == "true"
-            ? outside || tails
-            : !outside;
-
-        ans += can ? 'Y' : 'N';
-    }
-
-    cout << ans << '\n';
+    cout << '\n';
 }
